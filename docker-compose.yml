@@ -1,0 +1,8 @@
+version: "3.8"
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: scraper_broker
+    ports:
+      - "5672:5672" # RabbitMQ AMQP Protocol Port
+      - "15672:15672" # Management UI

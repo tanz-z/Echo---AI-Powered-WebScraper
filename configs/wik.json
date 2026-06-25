@@ -1,0 +1,23 @@
+{
+  "item_selector": null,
+  "fields": {
+    "title": {
+      "name": "title",
+      "selector": "h1#firstHeading",
+      "extract": "text",
+      "attribute": null
+    },
+    "heading": {
+      "name": "heading",
+      "selector": "div#mw-content-text p",
+      "extract": "text",
+      "attribute": null
+    },
+    "content": {
+      "name": "content",
+      "selector": "span.mw-page-title-main",
+      "extract": "text",
+      "attribute": null
+    }
+  }
+}

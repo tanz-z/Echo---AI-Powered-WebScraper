@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Echo // Universal Web Scraping Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configure Tailwind custom colors and dark mode strategy
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            accent: {
+              50: '#ecfdf5',
+              100: '#d1fae5',
+              200: '#a7f3d0',
+              300: '#6ee7b7',
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+              700: '#047857',
+              800: '#065f46',
+              900: '#064e3b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    .mono {
+      font-family: "Fira Code", monospace;
+    }
+
+    /* Custom scrollbars */
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.15);
+      border-radius: 4px;
+    }
+
+    .dark .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: rgba(100, 116, 139, 0.25);
+    }
+
+    .dark .scrollbar-thin::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+    .select-mode-active {
+      border: 1px solid transparent !important;
+      background: linear-gradient(#f8fafc, #f8fafc) padding-box, linear-gradient(135deg, #10b981 0%, #8b5cf6 100%) border-box !important;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.12) !important;
+    }
+    .dark .select-mode-active {
+      background: linear-gradient(#020617, #020617) padding-box, linear-gradient(135deg, #10b981 0%, #8b5cf6 100%) border-box !important;
+      box-shadow: 0 0 12px rgba(139, 92, 246, 0.22) !important;
+    }
+  </style>
+</head>
+
+<body
+  class="bg-slate-50 text-slate-800 dark:bg-[#0b0f17] dark:text-slate-200 min-h-screen flex transition-colors duration-150 selection:bg-violet-500/20 selection:text-violet-700 dark:selection:bg-violet-500/30 dark:selection:text-violet-200">
+
+  <!-- LEFT SIDEBAR LAYOUT -->
+  <aside
+    class="w-64 border-r border-slate-200 bg-white dark:border-slate-800/80 dark:bg-[#0f1420] flex flex-col justify-between p-6 shrink-0 sticky top-0 h-screen z-40">
+    <div class="space-y-6">
+      <!-- Logo & Branding -->
+      <div class="flex items-center gap-3">
+        <img src="/logo.png" alt="Echo Logo" class="w-10 h-10 object-contain rounded-lg border border-slate-200 dark:border-slate-800 shadow-sm shrink-0" />
+        <div>
+          <span class="font-bold text-base tracking-tight text-slate-900 dark:text-white uppercase">Echo</span>
+          <span
+            class="mono text-[9px] px-1.5 py-0.5 rounded bg-violet-50 dark:bg-violet-950/20 text-violet-650 dark:text-violet-400 font-semibold border border-violet-250 dark:border-violet-850/40 block w-max mt-0.5">v1.0</span>
+        </div>
+      </div>
+
+      <!-- Navigation Menu -->
+      <nav class="space-y-1">
+
+
+
+
+        <button onclick="switchTab('studio')" id="tab-studio"
+          class="tab-btn w-full flex items-center gap-3 px-3 py-2 text-xs font-bold rounded-lg border-l-2 border-l-emerald-500 bg-slate-100 dark:bg-slate-800/50 text-slate-900 dark:text-white transition-all duration-150">
+          <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z">
+            </path>
+          </svg>
+          Studio Space
+        </button>
+        <button onclick="switchTab('pipelines')" id="tab-pipelines"
+          class="tab-btn w-full flex items-center gap-3 px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-955 dark:hover:text-white transition-all duration-150">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+          Crawl Pipelines
+        </button>
+        <button onclick="switchTab('configs')" id="tab-configs"
+          class="tab-btn w-full flex items-center gap-3 px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-955 dark:hover:text-white transition-all duration-150">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4">
+            </path>
+          </svg>
+          Saved Configs
+        </button>
+        <button onclick="switchTab('datasets')" id="tab-datasets"
+          class="tab-btn w-full flex items-center gap-3 px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-955 dark:hover:text-white transition-all duration-150">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+            </path>
+          </svg>
+          Dataset Explorer
+        </button>
+        <button onclick="switchTab('settings')" id="tab-settings"
+          class="tab-btn w-full flex items-center gap-3 px-3 py-2 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-955 dark:hover:text-white transition-all duration-150">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z">
+            </path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z">
+            </path>
+          </svg>
+          Settings
+        </button>
+      </nav>
+    </div>
+
+    <!-- Footer Section of Sidebar -->
+    <div class="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+      <!-- Theme Toggle Button -->
+      <button onclick="toggleTheme()"
+        class="w-full flex items-center justify-between px-3 py-2 text-xs font-semibold rounded-lg border border-slate-200 dark:border-slate-850 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 transition-colors">
+        <span class="flex items-center gap-2">
+          <!-- Sun Icon (Light Mode) -->
+          <svg id="sun-icon" class="w-4 h-4 hidden dark:block text-slate-500" fill="none" stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.364l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z">
+            </path>
+          </svg>
+          <!-- Moon Icon (Dark Mode) -->
+          <svg id="moon-icon" class="w-4 h-4 block dark:hidden text-slate-650" fill="none" stroke="currentColor"
+            viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+          </svg>
+          <span id="theme-text">Dark Mode</span>
+        </span>
+        <span class="text-[9px] uppercase tracking-wider text-slate-500 mono">Shift+T</span>
+      </button>
+
+      <!-- Connection Status -->
+      <div class="flex items-center justify-between">
+        <div id="geminiKeyBadge"
+          class="hidden text-[9px] px-2 py-0.5 rounded bg-emerald-500/10 dark:bg-emerald-500/5 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20 mono uppercase tracking-wider">
+          AI Active
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT CONTENT AREA -->
+  <div class="flex-grow flex flex-col justify-between min-h-screen">
+    <!-- Section Header -->
+    <header
+      class="border-b border-slate-200 dark:border-slate-800/80 bg-white/70 dark:bg-[#0f1420]/70 backdrop-blur px-8 py-5 flex justify-between items-center sticky top-0 z-30">
+      <div>
+        <h1 id="page-title" class="text-base font-bold text-slate-900 dark:text-white">Studio Space</h1>
+        <p id="page-subtitle" class="text-xs text-slate-600 dark:text-slate-200 mt-0.5">Test targets, edit configuration
+          schemas, and live test selectors.</p>
+      </div>
+      <div id="header-actions" class="flex gap-2">
+        <!-- Dynamically populated or page-specific triggers -->
+      </div>
+    </header>
+
+    <!-- Main Layout Body -->
+    <main class="flex-grow p-8 max-w-6xl w-full mx-auto">
+
+      <!-- ==================== STUDIO TAB ==================== -->
+      <div id="content-studio" class="tab-content space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+          <!-- Configuration panel (Left columns) -->
+          <div
+            class="lg:col-span-2 bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm dark:shadow-xl flex flex-col justify-between">
+            <div class="space-y-5">
+              <form id="studioForm" class="space-y-4">
+                <!-- Target URL -->
+                <div>
+                  <label
+                    class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1.5">Target
+                    Web Address</label>
+                  <input type="url" id="studioUrl" required placeholder="https://example.com"
+                    value="https://books.toscrape.com"
+                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-accent-500 focus:ring-1 focus:ring-accent-500 transition-all mono" />
+                </div>
+
+                <!-- Mode Selection -->
+                <div>
+                  <label
+                    class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1.5">Parsing
+                    Mode</label>
+                  <div class="grid grid-cols-3 gap-2 text-xs">
+                    <label
+                      class="cursor-pointer border p-2 rounded-lg text-center block select-mode select-mode-active"
+                      id="mode-manual-label">
+                      <input type="radio" name="extractionMode" value="manual" checked class="hidden"
+                        onchange="toggleExtractionMode('manual')">
+                      <span class="font-semibold text-slate-900 dark:text-white block">Manual CSS</span>
+                      <span class="text-[9px] text-slate-650 dark:text-slate-300 mono mt-0.5 block">Explicit Rules</span>
+                    </label>
+                    <label
+                      class="cursor-pointer border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2 rounded-lg text-center block hover:border-slate-300 dark:hover:border-slate-700 transition-all select-mode"
+                      id="mode-ai_selectors-label">
+                      <input type="radio" name="extractionMode" value="ai_selectors" class="hidden"
+                        onchange="toggleExtractionMode('ai_selectors')">
+                      <span class="font-semibold text-slate-700 dark:text-slate-200 block">AI Selectors</span>
+                      <span class="text-[9px] text-slate-650 dark:text-slate-300 mono mt-0.5 block">AI CSS Gen</span>
+                    </label>
+                    <label
+                      class="cursor-pointer border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2 rounded-lg text-center block hover:border-slate-300 dark:hover:border-slate-700 transition-all select-mode"
+                      id="mode-ai_direct-label">
+                      <input type="radio" name="extractionMode" value="ai_direct" class="hidden"
+                        onchange="toggleExtractionMode('ai_direct')">
+                      <span class="font-semibold text-slate-700 dark:text-slate-200 block">AI Semantic</span>
+                      <span class="text-[9px] text-slate-650 dark:text-slate-300 mono mt-0.5 block">Direct Data</span>
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Selector Schema (Manual) -->
+                <div id="selectorConfigs" class="space-y-3">
+                  <div
+                    class="flex justify-between items-center border-t border-slate-100 dark:border-slate-800/80 pt-3">
+                    <label
+                      class="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Extraction
+                      Schema Mapping</label>
+                    <button type="button" onclick="addFieldRow()"
+                      class="text-xs text-accent-600 dark:text-accent-400 hover:text-accent-500 flex items-center gap-1 font-semibold transition-colors">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                      </svg> Add Field
+                    </button>
+                  </div>
+
+                  <!-- Container Selector -->
+                  <div id="itemSelectorContainer"
+                    class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800/60 space-y-2">
+                    <div class="flex justify-between items-center text-[10px]">
+                      <span class="text-slate-700 dark:text-slate-200 font-bold uppercase">Item Container
+                        Selector</span>
+                      <span class="text-slate-650 dark:text-slate-300 font-normal mono">(Optional list parent)</span>
+                    </div>
+                    <input type="text" id="itemSelector" placeholder="e.g. div.card, article.product"
+                      value="article.product_pod"
+                      class="w-full bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-accent-500 mono">
+                  </div>
+
+                  <!-- Field rows -->
+                  <div id="fieldRows" class="space-y-2 max-h-56 overflow-y-auto scrollbar-thin pr-1">
+                    <!-- Loaded via JS -->
+                  </div>
+                </div>
+
+                <!-- AI Mode Fields input -->
+                <div id="aiFieldsHelper"
+                  class="space-y-2 hidden border-t border-slate-100 dark:border-slate-800/80 pt-3">
+                  <label
+                    class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Fields
+                    to Extract</label>
+                  <input type="text" id="aiFieldsInput" value="title, price, availability"
+                    placeholder="e.g. title, price, description, link"
+                    class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-accent-500 mono" />
+                  <p class="text-[10px] text-slate-500 dark:text-slate-300 leading-normal">Enter comma-separated target fields for Gemini to
+                    extract.</p>
+                </div>
+
+                <!-- Run Button -->
+                <div class="pt-2">
+                  <button type="submit"
+                    class="w-full bg-gradient-to-r from-emerald-600 to-violet-600 hover:from-emerald-500 hover:to-violet-500 text-white font-bold text-xs rounded-lg py-3 active:scale-[0.98] transition-all tracking-wider uppercase flex items-center justify-center gap-2">
+                    <svg class="w-3.5 h-3.5 animate-spin hidden" id="studioSpin" fill="none" viewBox="0 0 24 24">
+                      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                      <path class="opacity-75" fill="currentColor"
+                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                      </path>
+                    </svg>
+                    Run Page Parser
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Save Config Widget -->
+            <div id="saveConfigWrapper" class="pt-4 border-t border-slate-100 dark:border-slate-800/80 hidden mt-4">
+              <label
+                class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1.5">Save
+                Scraper Configuration</label>
+              <div class="flex gap-2">
+                <input type="text" id="saveConfigName" placeholder="e.g. my_config"
+                  class="flex-grow bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none mono" />
+                <button onclick="saveCurrentConfig()"
+                  class="bg-slate-850 hover:bg-slate-700 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 px-4 py-1.5 rounded text-xs font-bold uppercase transition-colors">
+                  Save Config
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Preview Pane (Right columns) -->
+          <div class="lg:col-span-3 flex flex-col gap-6">
+            <!-- Output Preview -->
+            <div
+              class="bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm dark:shadow-xl flex-grow flex flex-col min-h-[300px]">
+              <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xs font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Parsed JSON
+                  Output</h3>
+                <span id="previewCount"
+                  class="mono text-[10px] px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-950 text-slate-750 dark:text-slate-200 border border-slate-200 dark:border-slate-800">0
+                  items</span>
+              </div>
+
+              <div
+                class="flex-grow bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-4 font-mono text-xs overflow-auto max-h-[350px] scrollbar-thin">
+                <pre id="studioOutput"
+                  class="text-slate-800 dark:text-slate-200">Run the parser to test configuration rules and preview extracted data...</pre>
+              </div>
+            </div>
+
+            <!-- Console Log -->
+            <div
+              class="bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm dark:shadow-xl h-44 flex flex-col">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-[10px] font-bold text-slate-750 dark:text-slate-200 uppercase tracking-wider">Console
+                  Logger</span>
+                <span id="studioBadge"
+                  class="mono text-[9px] px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-350 font-semibold border border-slate-200 dark:border-slate-800 uppercase">Idle</span>
+              </div>
+              <div id="studioLogs"
+                class="flex-grow bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 rounded-lg p-3 overflow-y-auto font-mono text-[10px] text-slate-700 dark:text-slate-300 space-y-1.5 scrollbar-thin">
+                <div>[SYSTEM] Awaiting parsing execution...</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ==================== PIPELINES TAB ==================== -->
+      <div id="content-pipelines" class="tab-content space-y-6 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+          <!-- Dispatch Config -->
+          <div
+            class="bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm dark:shadow-xl space-y-5">
+            <div>
+              <h2 class="text-xs font-bold text-slate-750 dark:text-slate-200 uppercase tracking-wider">Configure Crawl
+                Range</h2>
+            </div>
+
+            <form id="pipelineForm" class="space-y-4">
+              <!-- URL Template -->
+              <div>
+                <label
+                  class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1.5">Target
+                  URL Template</label>
+                <input type="text" id="pipelineUrl" required
+                  value="https://books.toscrape.com/catalogue/page-{page}.html"
+                  placeholder="https://example.com/page-{page}.html"
+                  class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-accent-500 mono" />
+                <span class="text-[10px] text-slate-550 dark:text-slate-300 mt-1 block">Insert `{page}` or `{}` where
+                  page indexes belong.</span>
+              </div>
+
+              <!-- Select Config -->
+              <div>
+                <label
+                  class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1.5">Scraper
+                  Configuration</label>
+                <select id="pipelineConfigSelect"
+                  class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-accent-500 mono">
+                  <option value="">Auto-Detect Configuration via Domain</option>
+                </select>
+              </div>
+
+              <!-- Page range -->
+              <div>
+                <label
+                  class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider mb-1.5">Page
+                  Boundaries</label>
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="text-[9px] text-slate-700 dark:text-slate-300 block mb-1 font-semibold">Start Page</label>
+                    <input type="number" id="pipelineStartPage" value="1" min="1"
+                      class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-accent-500 mono">
+                  </div>
+                  <div>
+                    <label class="text-[9px] text-slate-700 dark:text-slate-300 block mb-1 font-semibold">Page Count</label>
+                    <input type="number" id="pipelineTotalPages" value="5" min="1" max="50"
+                      class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-accent-500 mono">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Dispatch Button -->
+              <button type="submit"
+                class="w-full bg-gradient-to-r from-emerald-600 to-violet-600 hover:from-emerald-500 hover:to-violet-500 text-white font-bold text-xs rounded-lg py-3 active:scale-[0.99] transition-all tracking-wider uppercase flex items-center justify-center gap-1.5 mt-2">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
+                  </path>
+                </svg>
+                Deploy Pipeline
+              </button>
+            </form>
+          </div>
+
+          <!-- Queue Output Console (Right 2 Columns) -->
+          <div class="lg:col-span-2 flex flex-col gap-6">
+            <div
+              class="bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm dark:shadow-xl flex-grow flex flex-col min-h-[300px]">
+              <div class="flex justify-between items-center mb-4">
+                <span class="text-[10px] font-bold text-slate-750 dark:text-slate-200 uppercase tracking-wider">Queue
+                  Processing Monitor</span>
+                <span id="pipelineBadge"
+                  class="mono text-[9px] px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-350 font-semibold border border-slate-200 dark:border-slate-800 uppercase">Idle</span>
+              </div>
+
+              <div id="pipelineLogs"
+                class="flex-grow bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800/80 rounded-lg p-4 font-mono text-xs overflow-auto max-h-[320px] scrollbar-thin space-y-2 text-slate-700 dark:text-slate-300">
+                <div>[SYSTEM] Worker broker logs idle. Awaiting crawl initiation...</div>
+              </div>
+
+              <div
+                class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex justify-between text-[10px] text-slate-500 dark:text-slate-300 mono uppercase tracking-wider font-semibold">
+                <span>Broker: <span class="text-emerald-500">Online</span></span>
+                <span>Active Workers: <span class="text-accent-500">1</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SAVED CONFIGS TAB ==================== -->
+      <div id="content-configs" class="tab-content space-y-6 hidden">
+        <div
+          class="bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm dark:shadow-xl">
+          <div class="flex justify-between items-center mb-6">
+            <div>
+              <h2 class="text-xs font-bold text-slate-750 dark:text-slate-200 uppercase tracking-wider">Saved
+                Configuration Index</h2>
+            </div>
+            <button onclick="switchTab('studio'); toggleExtractionMode('manual');"
+              class="bg-gradient-to-r from-emerald-600 to-violet-600 hover:from-emerald-500 hover:to-violet-500 text-white px-4 py-2 rounded-lg text-xs font-semibold uppercase transition-colors flex items-center gap-1">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+              </svg> Create Config
+            </button>
+          </div>
+
+          <div id="configsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Loaded via JS -->
+            <div class="col-span-full py-8 text-center text-slate-700 dark:text-slate-350 mono text-xs">Loading configs...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DATASETS TAB ==================== -->
+      <div id="content-datasets" class="tab-content space-y-6 hidden">
+        <div
+          class="bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-6 shadow-sm dark:shadow-xl">
+          <div class="flex justify-between items-center mb-6">
+            <div>
+              <h2 class="text-xs font-bold text-slate-750 dark:text-slate-200 uppercase tracking-wider">Crawl Output
+                Directory</h2>
+            </div>
+            <button id="refreshDatasetsBtn" onclick="refreshDatasets()"
+              class="border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 px-4 py-2 rounded-lg text-xs font-semibold uppercase transition-colors flex items-center gap-1.5">
+              <svg id="refreshDatasetsSvg" class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 8H17.5M8.5 4h.01"></path>
+              </svg> <span id="refreshDatasetsText">Refresh Index</span>
+            </button>
+          </div>
+
+          <!-- Dataset Table -->
+          <div
+            class="overflow-x-auto border border-slate-200 dark:border-slate-800 rounded-lg bg-slate-50/40 dark:bg-slate-950/40">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr
+                  class="border-b border-slate-200 dark:border-slate-800 text-[10px] text-slate-755 dark:text-slate-200 font-semibold uppercase tracking-wider bg-slate-100/80 dark:bg-slate-950/80">
+                  <th class="p-4 font-bold">Filename</th>
+                  <th class="p-4 font-bold">Modified</th>
+                  <th class="p-4 font-bold">Records</th>
+                  <th class="p-4 text-right font-bold">Size</th>
+                  <th class="p-4 text-center font-bold">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="datasetsList" class="divide-y divide-slate-100 dark:divide-slate-800/50">
+                <tr>
+                  <td colspan="5" class="p-8 text-center text-slate-700 dark:text-slate-350 mono">Scanning data folder...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== DATASET VIEW MODAL ==================== -->
+      <div id="datasetModal"
+        class="fixed inset-0 z-50 overflow-hidden bg-slate-955/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div
+          class="bg-white dark:bg-[#121824] border border-slate-200 dark:border-slate-800 w-full max-w-4xl rounded-xl shadow-2xl flex flex-col max-h-[80vh] overflow-hidden">
+          <div
+            class="p-6 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-950/40">
+            <div>
+              <h3 id="modalDatasetName"
+                class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">Dataset Viewer</h3>
+              <p id="modalDatasetMeta" class="text-[10px] text-slate-650 dark:text-slate-300 mono mt-0.5">path/batch_1.json</p>
+            </div>
+            <button onclick="closeDatasetModal()"
+              class="text-slate-650 hover:text-slate-900 dark:hover:text-white transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="p-6 overflow-y-auto flex-grow bg-slate-50/50 dark:bg-slate-950/60 scrollbar-thin">
+            <pre id="modalContent" class="mono text-xs text-slate-900 dark:text-slate-200">Loading payload...</pre>
+          </div>
+          <div
+            class="p-6 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/20 flex justify-end gap-3 text-xs font-semibold">
+            <button onclick="closeDatasetModal()"
+              class="border border-slate-200 dark:border-slate-800 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-850 dark:text-slate-200 px-4 py-2 rounded transition-colors uppercase">
+              Close
+            </button>
+            <a id="modalDownloadJson" href="#" download
+              class="border border-slate-200 dark:border-slate-850 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-800 dark:text-white px-4 py-2 rounded transition-colors uppercase">
+              Export JSON
+            </a>
+            <a id="modalDownloadCsv" href="#" download
+              class="bg-gradient-to-r from-emerald-600 to-violet-600 hover:from-emerald-500 hover:to-violet-500 text-white px-4 py-2 rounded transition-colors uppercase">
+              Export CSV
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== SETTINGS TAB ==================== -->
+      <div id="content-settings" class="tab-content space-y-6 hidden">
+        <div
+          class="max-w-2xl mx-auto bg-white dark:bg-[#121824] rounded-xl border border-slate-200 dark:border-slate-800 p-8 shadow-sm dark:shadow-xl space-y-6">
+          <div>
+            <h2 class="text-xs font-bold text-slate-750 dark:text-slate-200 uppercase tracking-wider">Credentials
+              configuration</h2>
+          </div>
+
+          <div class="space-y-4">
+            <!-- Gemini API Key -->
+            <div class="space-y-2">
+              <div class="flex justify-between items-center">
+                <label
+                  class="block text-[10px] font-bold text-slate-700 dark:text-slate-200 uppercase tracking-wider">Google
+                  Gemini API Token</label>
+                <span class="text-[10px] text-slate-650 dark:text-slate-300 mono">gemini-1.5-flash</span>
+              </div>
+              <input type="password" id="settingsGeminiKey" placeholder="Enter Gemini API Key..."
+                class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-4 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-accent-500 mono" />
+              <p class="text-[10px] text-slate-650 dark:text-slate-300 leading-normal">API keys are stored strictly in browser LocalStorage
+                and included inside headers for server-side processing.</p>
+            </div>
+
+            <div class="pt-2">
+              <button onclick="saveSettings()"
+                class="bg-gradient-to-r from-emerald-600 to-violet-600 hover:from-emerald-500 hover:to-violet-500 text-white px-5 py-2 rounded-lg text-xs font-bold uppercase transition-colors">
+                Save Changes
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- Page Footer -->
+    <footer
+      class="border-t border-slate-200 dark:border-slate-800/60 bg-white dark:bg-[#0f1420] px-8 py-4 flex justify-between items-center text-[9px] text-slate-700 dark:text-slate-300 tracking-wider mono uppercase font-semibold">
+      <span>Broker Pool: Connected</span>
+      <span>&copy; 2026 Echo Platform</span>
+    </footer>
+  </div>
+
+  <!-- Scripts -->
+  <script>
+    let apiConfig = {
+      geminiKey: localStorage.getItem('geminiKey') || ''
+    };
+
+    // Theme toggle implementation
+    function toggleTheme() {
+      const docClass = document.documentElement.classList;
+      const text = document.getElementById("theme-text");
+
+      if (docClass.contains("dark")) {
+        docClass.remove("dark");
+        localStorage.setItem("theme", "light");
+        text.innerText = "Light Mode";
+      } else {
+        docClass.add("dark");
+        localStorage.setItem("theme", "dark");
+        text.innerText = "Dark Mode";
+      }
+    }
+
+    // Initial theme setup
+    (function initTheme() {
+      const savedTheme = localStorage.getItem("theme") || "dark";
+      const docClass = document.documentElement.classList;
+      const text = document.getElementById("theme-text");
+
+      if (savedTheme === "dark") {
+        docClass.add("dark");
+        if (text) text.innerText = "Dark Mode";
+      } else {
+        docClass.remove("dark");
+        if (text) text.innerText = "Light Mode";
+      }
+    })();
+
+    // Keyboard shortcut for theme toggle (Shift + T)
+    document.addEventListener("keydown", (e) => {
+      if (e.shiftKey && e.key.toLowerCase() === 't') {
+        // Avoid triggering when user is typing in forms
+        if (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT' && document.activeElement.tagName !== 'TEXTAREA') {
+          toggleTheme();
+        }
+      }
+    });
+
+    function formatDate(timestamp) {
+      return new Date(timestamp * 1000).toLocaleString();
+    }
+
+    function formatBytes(bytes) {
+      if (bytes === 0) return '0 B';
+      const k = 1024;
+      const sizes = ['B', 'KB', 'MB'];
+      const i = Math.floor(Math.log(bytes) / Math.log(k));
+      return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      // Redo theme init just in case element wasn't ready
+      const savedTheme = localStorage.getItem("theme") || "dark";
+      const text = document.getElementById("theme-text");
+      if (savedTheme === "dark") {
+        document.documentElement.classList.add("dark");
+        if (text) text.innerText = "Dark Mode";
+      } else {
+        document.documentElement.classList.remove("dark");
+        if (text) text.innerText = "Light Mode";
+      }
+
+      if (apiConfig.geminiKey) {
+        document.getElementById("settingsGeminiKey").value = apiConfig.geminiKey;
+        document.getElementById("geminiKeyBadge").classList.remove("hidden");
+      }
+
+      addFieldRow("title", "h3 a", "attribute", "title");
+      addFieldRow("price", "p.price_color", "text", "");
+      addFieldRow("availability", "p.instock.availability", "text", "");
+
+      loadSavedConfigs();
+      refreshDatasets();
+    });
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-content").forEach(el => el.classList.add("hidden"));
+      document.getElementById(`content-${tabId}`).classList.remove("hidden");
+
+      // Clear active class from buttons
+      document.querySelectorAll(".tab-btn").forEach(el => {
+        el.className = "tab-btn w-full flex items-center gap-3 px-3.5 py-2 text-xs font-semibold rounded-lg text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/50 hover:text-slate-955 dark:hover:text-white transition-all duration-150";
+        const svg = el.querySelector("svg");
+        if (svg) svg.className.baseVal = "w-4 h-4 text-slate-500 dark:text-slate-400";
+      });
+
+      // Add active classes to selected button
+      const activeBtn = document.getElementById(`tab-${tabId}`);
+      activeBtn.className = "tab-btn w-full flex items-center gap-3 px-3 py-2 text-xs font-bold rounded-lg border-l-2 border-l-emerald-500 bg-slate-100 dark:bg-slate-800/50 text-slate-900 dark:text-white transition-all duration-150";
+      const activeSvg = activeBtn.querySelector("svg");
+      if (activeSvg) activeSvg.className.baseVal = "w-4 h-4 text-emerald-500";
+
+      // Update main page header
+      const pageTitle = document.getElementById("page-title");
+      const pageSubtitle = document.getElementById("page-subtitle");
+
+      if (tabId === 'studio') {
+        pageTitle.innerText = "Studio Space";
+        pageSubtitle.innerText = "Test targets, edit configuration schemas, and live test selectors.";
+      } else if (tabId === 'pipelines') {
+        pageTitle.innerText = "Crawl Pipelines";
+        pageSubtitle.innerText = "Distribute bulk page crawlers through our RabbitMQ broker pool.";
+      } else if (tabId === 'configs') {
+        pageTitle.innerText = "Saved Configurations";
+        pageSubtitle.innerText = "Index of parsing configuration files defined for target hosts.";
+        loadSavedConfigs();
+      } else if (tabId === 'datasets') {
+        pageTitle.innerText = "Dataset Explorer";
+        pageSubtitle.innerText = "Browse and export parsed crawl output files.";
+        refreshDatasets();
+      } else if (tabId === 'settings') {
+        pageTitle.innerText = "Platform Settings";
+        pageSubtitle.innerText = "Configure LocalStorage variables and developer API keys.";
+      }
+    }
+
+    function saveSettings() {
+      const key = document.getElementById("settingsGeminiKey").value.trim();
+      localStorage.setItem("geminiKey", key);
+      apiConfig.geminiKey = key;
+
+      const badge = document.getElementById("geminiKeyBadge");
+      if (key) {
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+      alert("Settings saved successfully.");
+    }
+
+    function toggleExtractionMode(mode) {
+      document.querySelectorAll(".select-mode").forEach(el => {
+        el.className = "cursor-pointer border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-2 rounded-lg text-center block hover:border-slate-300 dark:hover:border-slate-700 transition-all select-mode";
+        el.querySelector("span").className = "font-semibold text-slate-700 dark:text-slate-200 block";
+      });
+
+      const label = document.getElementById(`mode-${mode}-label`);
+      label.className = "cursor-pointer border p-2 rounded-lg text-center block select-mode select-mode-active";
+      label.querySelector("span").className = "font-semibold text-slate-900 dark:text-white block";
+
+      const selectorConfigs = document.getElementById("selectorConfigs");
+      const aiFieldsHelper = document.getElementById("aiFieldsHelper");
+
+      if (mode === "manual") {
+        selectorConfigs.classList.remove("hidden");
+        aiFieldsHelper.classList.add("hidden");
+      } else {
+        selectorConfigs.classList.add("hidden");
+        aiFieldsHelper.classList.remove("hidden");
+      }
+    }
+
+    let fieldCount = 0;
+    function addFieldRow(name = "", selector = "", extract = "text", attr = "") {
+      fieldCount++;
+      const container = document.getElementById("fieldRows");
+      const row = document.createElement("div");
+      row.id = `field-row-${fieldCount}`;
+      row.className = "flex gap-2 items-center bg-slate-50 dark:bg-slate-950/60 p-2 rounded border border-slate-200 dark:border-slate-800/40 text-xs";
+
+      row.innerHTML = `
+          <input type="text" placeholder="Field name" value="${name}" class="w-1/4 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-slate-900 dark:text-white font-semibold mono field-name">
+          <input type="text" placeholder="CSS selector" value="${selector}" class="w-1/3 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-slate-900 dark:text-white mono field-selector">
+          <select onchange="toggleAttrField(${fieldCount})" class="w-1/4 bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-1.5 py-1 text-slate-800 dark:text-slate-200 field-extract">
+            <option value="text" ${extract === 'text' ? 'selected' : ''}>Text</option>
+            <option value="attribute" ${extract === 'attribute' ? 'selected' : ''}>Attr</option>
+            <option value="html" ${extract === 'html' ? 'selected' : ''}>HTML</option>
+          </select>
+          <input type="text" placeholder="Attr" value="${attr}" class="w-[15%] bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-slate-900 dark:text-white mono field-attr ${extract === 'attribute' ? '' : 'hidden'}">
+          <button type="button" onclick="deleteFieldRow(${fieldCount})" class="text-slate-400 dark:text-slate-500 hover:text-rose-450 dark:hover:text-rose-450 p-1 transition-colors">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+          </button>
+        `;
+      container.appendChild(row);
+    }
+
+    function deleteFieldRow(id) {
+      const row = document.getElementById(`field-row-${id}`);
+      if (row) row.remove();
+    }
+
+    function toggleAttrField(id) {
+      const row = document.getElementById(`field-row-${id}`);
+      const select = row.querySelector(".field-extract");
+      const attrInput = row.querySelector(".field-attr");
+      if (select.value === "attribute") {
+        attrInput.classList.remove("hidden");
+      } else {
+        attrInput.classList.add("hidden");
+      }
+    }
+
+    function getVisualSchemaConfig() {
+      const itemSelector = document.getElementById("itemSelector").value.trim();
+      const config = {
+        item_selector: itemSelector || null,
+        fields: {}
+      };
+
+      document.querySelectorAll("#fieldRows > div").forEach(row => {
+        const name = row.querySelector(".field-name").value.trim();
+        const selector = row.querySelector(".field-selector").value.trim();
+        const extract = row.querySelector(".field-extract").value;
+        const attribute = row.querySelector(".field-attr").value.trim();
+
+        if (name && selector) {
+          config.fields[name] = {
+            name: name,
+            selector: selector,
+            extract: extract,
+            attribute: extract === "attribute" ? attribute : null
+          };
+        }
+      });
+
+      return config;
+    }
+
+    let lastGeneratedConfig = null;
+
+    document.getElementById("studioForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const url = document.getElementById("studioUrl").value;
+      const mode = document.querySelector('input[name="extractionMode"]:checked').value;
+      const studioLogs = document.getElementById("studioLogs");
+      const studioOutput = document.getElementById("studioOutput");
+      const previewCount = document.getElementById("previewCount");
+      const studioSpin = document.getElementById("studioSpin");
+      const studioBadge = document.getElementById("studioBadge");
+      const saveConfigWrapper = document.getElementById("saveConfigWrapper");
+
+      studioSpin.classList.remove("hidden");
+      studioBadge.className = "mono text-[9px] px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-violet-500/20 text-violet-650 dark:text-violet-400 font-semibold uppercase";
+      studioBadge.innerText = "Running";
+      studioLogs.innerHTML = `<div>[SYSTEM] Initializing client connection...</div>`;
+      studioLogs.innerHTML += `<div class="text-slate-500 dark:text-slate-600">[HTTP] Fetching target URL: ${url}</div>`;
+
+      const payload = {
+        url: url,
+        mode: mode
+      };
+
+      if (mode === "manual") {
+        payload.config = getVisualSchemaConfig();
+        loggerLog(`[COMPILER] Created local CSS extraction mappings for ${Object.keys(payload.config.fields).length} keys.`);
+      } else {
+        const fieldsStr = document.getElementById("aiFieldsInput").value;
+        payload.fields = fieldsStr.split(",").map(s => s.trim()).filter(s => s);
+        loggerLog(`[AI CLIENT] Querying schema tokens: [${payload.fields.join(", ")}]`);
+      }
+
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (apiConfig.geminiKey) {
+          headers["X-Gemini-Key"] = apiConfig.geminiKey;
+        }
+
+        const response = await fetch("/api/v1/test-scrape", {
+          method: "POST",
+          headers: headers,
+          body: JSON.stringify(payload)
+        });
+
+        const resData = await response.json();
+
+        if (response.ok) {
+          studioBadge.className = "mono text-[9px] px-2 py-0.5 rounded bg-slate-55 dark:bg-slate-900 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold uppercase";
+          studioBadge.innerText = "Done";
+          loggerLog("✅ Extracted data payload processed without errors.");
+
+          if (resData.selectors_generated) {
+            loggerLog("🤖 [GEMINI] Mapped selectors discovered from HTML structure.");
+            lastGeneratedConfig = resData.selectors_generated;
+            saveConfigWrapper.classList.remove("hidden");
+
+            try {
+              const parsed = new URL(url);
+              document.getElementById("saveConfigName").value = parsed.netloc;
+            } catch {
+              document.getElementById("saveConfigName").value = "scraped_rules";
+            }
+          } else if (mode === "manual") {
+            lastGeneratedConfig = payload.config;
+            saveConfigWrapper.classList.remove("hidden");
+            try {
+              const parsed = new URL(url);
+              document.getElementById("saveConfigName").value = parsed.netloc;
+            } catch {
+              document.getElementById("saveConfigName").value = "custom_rules";
+            }
+          } else {
+            saveConfigWrapper.classList.add("hidden");
+          }
+
+          previewCount.innerText = `${resData.item_count} items`;
+          studioOutput.innerText = JSON.stringify(resData.data, null, 2);
+        } else {
+          throw new Error(resData.detail || "Server rejected parsing pipeline execution request.");
+        }
+      } catch (err) {
+        studioBadge.className = "mono text-[9px] px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-rose-500/20 text-rose-605 dark:text-rose-450 font-semibold uppercase";
+        studioBadge.innerText = "Error";
+        loggerLog(`❌ Parsing failure: ${err.message}`);
+        studioOutput.innerText = `Error: ${err.message}`;
+        previewCount.innerText = `0 items`;
+      } finally {
+        studioSpin.classList.add("hidden");
+      }
+    });
+
+    function loggerLog(msg) {
+      const studioLogs = document.getElementById("studioLogs");
+      studioLogs.innerHTML += `<div>${msg}</div>`;
+      studioLogs.scrollTop = studioLogs.scrollHeight;
+    }
+
+    async function saveCurrentConfig() {
+      const name = document.getElementById("saveConfigName").value.trim();
+      if (!name || !lastGeneratedConfig) {
+        alert("A config name and configuration data are required.");
+        return;
+      }
+
+      try {
+        const response = await fetch("/api/v1/configs", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name: name,
+            config: lastGeneratedConfig
+          })
+        });
+
+        if (response.ok) {
+          alert(`Config '${name}' saved.`);
+          loadSavedConfigs();
+          document.getElementById("saveConfigWrapper").classList.add("hidden");
+        } else {
+          const data = await response.json();
+          alert(`Failed: ${data.detail}`);
+        }
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    async function loadSavedConfigs() {
+      try {
+        const response = await fetch("/api/v1/configs");
+        const configs = await response.json();
+
+        const grid = document.getElementById("configsGrid");
+        const select = document.getElementById("pipelineConfigSelect");
+
+        if (!configs || configs.length === 0) {
+          grid.innerHTML = `<div class="col-span-full py-8 text-center text-slate-500 mono text-xs">No configuration files saved on disk. Create one in the studio!</div>`;
+          select.innerHTML = `<option value="">Auto-Detect Configuration via Domain</option>`;
+          return;
+        }
+
+        let selectHtml = `<option value="">Auto-Detect Configuration via Domain</option>`;
+        configs.forEach(cf => {
+          selectHtml += `<option value="${cf.name}">${cf.name}.json</option>`;
+        });
+        select.innerHTML = selectHtml;
+
+        grid.innerHTML = "";
+        configs.forEach(cf => {
+          const card = document.createElement("div");
+          card.className = "bg-white dark:bg-[#121824] border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-4 shadow-sm";
+
+          const fieldKeys = Object.keys(cf.config.fields || {});
+
+          card.innerHTML = `
+              <div class="flex justify-between items-start">
+                <div>
+                  <h4 class="font-semibold text-slate-900 dark:text-white mono text-xs">${cf.name}.json</h4>
+                  <span class="text-[10px] text-slate-400 dark:text-slate-500 mono">parent: ${cf.config.item_selector || 'Single element'}</span>
+                </div>
+                <button onclick="deleteConfig('${cf.name}')" class="text-slate-400 dark:text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 p-1.5 rounded hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                </button>
+              </div>
+              <div class="border-t border-slate-100 dark:border-slate-800/80 pt-3">
+                <span class="text-[9px] uppercase tracking-wider text-slate-500 font-semibold block mb-2">Schema Fields (${fieldKeys.length})</span>
+                <div class="flex flex-wrap gap-1.5 max-h-20 overflow-y-auto scrollbar-thin">
+                  ${fieldKeys.map(k => {
+            const f = cf.config.fields[k];
+            return `<span class="text-[10px] mono px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-violet-600 dark:text-violet-400">${k}</span>`;
+          }).join("")}
+                </div>
+              </div>
+              <div class="pt-2">
+                <button onclick="loadConfigIntoStudio('${cf.name}', ${escapeJson(cf.config)})" class="w-full border border-slate-200 dark:border-slate-800 hover:bg-gradient-to-r hover:from-emerald-600 hover:to-violet-600 hover:border-transparent dark:hover:bg-gradient-to-r dark:hover:from-emerald-600 dark:hover:to-violet-600 dark:hover:border-transparent hover:text-white text-slate-650 dark:text-slate-300 py-1.5 rounded text-xs font-semibold uppercase transition-all duration-150">
+                  Edit in Studio
+                </button>
+              </div>
+            `;
+          grid.appendChild(card);
+        });
+
+      } catch (err) {
+        console.error("Error loading configurations:", err);
+      }
+    }
+
+    function escapeJson(jsonObj) {
+      return JSON.stringify(jsonObj).replace(/"/g, '&quot;');
+    }
+
+    function loadConfigIntoStudio(name, config) {
+      switchTab('studio');
+      toggleExtractionMode('manual');
+
+      document.getElementById("itemSelector").value = config.item_selector || "";
+      document.getElementById("fieldRows").innerHTML = "";
+
+      Object.keys(config.fields).forEach(k => {
+        const f = config.fields[k];
+        addFieldRow(f.name, f.selector, f.extract, f.attribute || "");
+      });
+
+      if (name.includes(".")) {
+        document.getElementById("studioUrl").value = `https://${name}`;
+      }
+
+      lastGeneratedConfig = config;
+      document.getElementById("saveConfigWrapper").classList.remove("hidden");
+      document.getElementById("saveConfigName").value = name;
+    }
+
+    async function deleteConfig(name) {
+      if (!confirm(`Delete configuration '${name}'?`)) return;
+      try {
+        const response = await fetch(`/api/v1/configs/${name}`, { method: "DELETE" });
+        if (response.ok) {
+          loadSavedConfigs();
+        } else {
+          alert("Failed to delete configuration file.");
+        }
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    document.getElementById("pipelineForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const url = document.getElementById("pipelineUrl").value;
+      const configSelect = document.getElementById("pipelineConfigSelect").value;
+      const totalPages = document.getElementById("pipelineTotalPages").value;
+      const pipelineLogs = document.getElementById("pipelineLogs");
+      const pipelineBadge = document.getElementById("pipelineBadge");
+
+      pipelineBadge.className = "mono text-[9px] px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-violet-500/20 text-violet-650 dark:text-violet-400 font-semibold uppercase";
+      pipelineBadge.innerText = "Queueing";
+
+      pipelineLogs.innerHTML = `<div>[SYSTEM] Initiating transaction queue batch dispatch...</div>`;
+
+      try {
+        const response = await fetch("/api/v1/enqueue", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            base_url: url,
+            total_pages: parseInt(totalPages),
+            config_name: configSelect || null
+          })
+        });
+
+        const resData = await response.json();
+
+        if (response.ok) {
+          pipelineBadge.className = "mono text-[9px] px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 font-semibold uppercase";
+          pipelineBadge.innerText = "Running";
+
+          pipelineLogs.innerHTML += `<div class="text-emerald-600 dark:text-emerald-400">[SUCCESS] Enqueued ${resData.pages_enqueued} pages to RabbitMQ scrapers queue.</div>`;
+          pipelineLogs.innerHTML += `<div class="text-slate-500 dark:text-slate-600">[WORKER] Scraper consumer thread initiated data processing...</div>`;
+
+          setTimeout(refreshDatasets, 3000);
+        } else {
+          throw new Error(resData.detail || "RabbitMQ worker pool rejected queue dispatch.");
+        }
+      } catch (err) {
+        pipelineBadge.className = "mono text-[9px] px-2 py-0.5 rounded bg-slate-50 dark:bg-slate-900 border border-rose-500/20 text-rose-600 dark:text-rose-450 font-semibold uppercase";
+        pipelineBadge.innerText = "Error";
+        pipelineLogs.innerHTML += `<div class="text-rose-600 dark:text-rose-400">[ERROR] Queue connection lost: ${err.message}</div>`;
+      }
+    });
+
+    async function refreshDatasets() {
+      const btn = document.getElementById("refreshDatasetsBtn");
+      const svg = document.getElementById("refreshDatasetsSvg");
+      const txt = document.getElementById("refreshDatasetsText");
+
+      if (btn) {
+        btn.disabled = true;
+        btn.classList.add("opacity-60");
+      }
+      if (svg) svg.classList.add("animate-spin");
+      if (txt) txt.innerText = "Refreshing...";
+
+      try {
+        const response = await fetch("/api/v1/datasets");
+        const datasets = await response.json();
+
+        const tbody = document.getElementById("datasetsList");
+        tbody.innerHTML = "";
+
+        if (!datasets || datasets.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="p-8 text-center text-slate-500 mono">No parsed dataset batches found. Run a pipeline to gather data!</td></tr>`;
+          return;
+        }
+
+        datasets.forEach(ds => {
+          const row = document.createElement("tr");
+          row.className = "border-b border-slate-200 dark:border-slate-800 hover:bg-slate-100/50 dark:hover:bg-slate-900/10 transition-colors duration-75 text-slate-700 dark:text-slate-300";
+          row.innerHTML = `
+              <td class="p-4 font-semibold text-slate-900 dark:text-white mono">${ds.filename}</td>
+              <td class="p-4 text-slate-400 dark:text-slate-500 mono">${formatDate(ds.modified_time)}</td>
+              <td class="p-4 text-slate-600 dark:text-slate-300 font-semibold">${ds.item_count} items</td>
+              <td class="p-4 text-right text-violet-650 dark:text-violet-400 font-semibold mono">${formatBytes(ds.size_bytes)}</td>
+              <td class="p-4 text-center space-x-1.5 font-semibold">
+                <button onclick="viewDataset('${ds.filename}')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-350 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-all">View</button>
+                <a href="/api/v1/datasets/${ds.filename}?format=json" download class="px-2.5 py-1 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-350 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-all inline-block">JSON</a>
+                <a href="/api/v1/datasets/${ds.filename}?format=csv" download class="px-2.5 py-1 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-slate-350 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 transition-all inline-block">CSV</a>
+                <button onclick="deleteDataset('${ds.filename}')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-rose-900/50 hover:bg-rose-950/20 hover:text-rose-600 dark:hover:text-rose-400 text-slate-450 dark:text-slate-400 transition-all">Delete</button>
+              </td>
+            `;
+          tbody.appendChild(row);
+        });
+
+      } catch (err) {
+        console.error("Error fetching datasets:", err);
+      } finally {
+        setTimeout(() => {
+          if (btn) {
+            btn.disabled = false;
+            btn.classList.remove("opacity-60");
+          }
+          if (svg) svg.classList.remove("animate-spin");
+          if (txt) txt.innerText = "Refresh Index";
+        }, 500);
+      }
+    }
+
+    async function deleteDataset(filename) {
+      if (!confirm(`Delete dataset file '${filename}'?`)) return;
+      try {
+        const response = await fetch(`/api/v1/datasets/${filename}`, { method: "DELETE" });
+        if (response.ok) {
+          refreshDatasets();
+        } else {
+          alert("Failed to delete dataset file.");
+        }
+      } catch (err) {
+        alert(`Error: ${err.message}`);
+      }
+    }
+
+    async function viewDataset(filename) {
+      const modal = document.getElementById("datasetModal");
+      const title = document.getElementById("modalDatasetName");
+      const meta = document.getElementById("modalDatasetMeta");
+      const pre = document.getElementById("modalContent");
+
+      const dlJson = document.getElementById("modalDownloadJson");
+      const dlCsv = document.getElementById("modalDownloadCsv");
+
+      title.innerText = filename;
+      meta.innerText = `File: data/${filename}`;
+      pre.innerText = "Loading data payload...";
+
+      dlJson.href = `/api/v1/datasets/${filename}?format=json`;
+      dlCsv.href = `/api/v1/datasets/${filename}?format=csv`;
+
+      modal.classList.remove("hidden");
+
+      try {
+        const response = await fetch(`/api/v1/datasets/${filename}?format=json`);
+        if (response.ok) {
+          const data = await response.json();
+          pre.innerText = JSON.stringify(data, null, 2);
+        } else {
+          pre.innerText = "Failed to load dataset content.";
+        }
+      } catch (err) {
+        pre.innerText = `Error: ${err.message}`;
+      }
+    }
+
+    function closeDatasetModal() {
+      document.getElementById("datasetModal").classList.add("hidden");
+    }
+  </script>
+</body>
+
+</html>

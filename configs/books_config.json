@@ -1,0 +1,23 @@
+{
+  "item_selector": "article.product_pod",
+  "fields": {
+    "title": {
+      "name": "title",
+      "selector": "h3 a",
+      "extract": "attribute",
+      "attribute": "title"
+    },
+    "price": {
+      "name": "price",
+      "selector": "p.price_color",
+      "extract": "text",
+      "attribute": null
+    },
+    "availability": {
+      "name": "availability",
+      "selector": "p.instock.availability",
+      "extract": "text",
+      "attribute": null
+    }
+  }
+}

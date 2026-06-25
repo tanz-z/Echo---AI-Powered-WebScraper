@@ -1,1 +1,2 @@
-# Echo---AI-Powered-WebScraper
+Echo - An AI Powered Web Scraper 
+Using Gemini API key
